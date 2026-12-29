@@ -1,19 +1,21 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
-import { Platform } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function EmployeeTabsLayout() {
+  const bottom = Math.max(8, useSafeAreaInsets().bottom);
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: "#11615D",
-        tabBarInactiveTintColor: "#9CA3AF",
+        tabBarInactiveTintColor: "#687582",
+        tabBarHideOnKeyboard: true,
 
         tabBarStyle: {
-          height: Platform.OS === "ios" ? 85 : 60,
-          paddingBottom: Platform.OS === "ios" ? 25 : 8,
-          paddingTop: 8,
+          height: 60 + bottom,
+          paddingBottom: bottom,
+          paddingTop: 4,
         },
 
         tabBarLabelStyle: {
@@ -30,7 +32,7 @@ export default function EmployeeTabsLayout() {
             <Ionicons
               name="home"
               size={size}
-              color={color}
+              color={typeof color === "string" ? color : "#506764"}
             />
           ),
         }}
@@ -44,7 +46,7 @@ export default function EmployeeTabsLayout() {
             <Ionicons
               name="checkmark-circle"
               size={size}
-              color={color}
+              color={typeof color === "string" ? color : "#506764"}
             />
           ),
         }}
@@ -58,7 +60,7 @@ export default function EmployeeTabsLayout() {
             <Ionicons
               name="chatbubbles-outline"
               size={size}
-              color={color}
+              color={typeof color === "string" ? color : "#506764"}
             />
           ),
         }}
@@ -72,7 +74,7 @@ export default function EmployeeTabsLayout() {
             <Ionicons
               name="person"
               size={size}
-              color={color}
+              color={typeof color === "string" ? color : "#506764"}
             />
           ),
         }}
@@ -91,10 +93,6 @@ export default function EmployeeTabsLayout() {
       />
       <Tabs.Screen
       name="DailyLog/DailyLog"
-      options={{ href: null }}  
-      />
-      <Tabs.Screen
-      name="chat/[chatId]"
       options={{ href: null }}  
       />
 

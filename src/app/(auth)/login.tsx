@@ -1,7 +1,8 @@
 import { useAuth } from "@/context/AuthContext";
+import { isAxiosError } from "axios";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Animated,
@@ -19,7 +20,7 @@ import {
   View
 } from "react-native";
 
-const { height: SCREEN_H, width: SCREEN_W } = Dimensions.get("window");
+const { height: SCREEN_H } = Dimensions.get("window");
 
 const ILLUSTRATION_URL =
   "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTwYdOaYwJIQlUD7WrDtQc6KrpfcXxdbAmuNwOL5EOBiAlfxgfgv2DJNNL5&s=10";
@@ -50,17 +51,17 @@ export default function Login() {
 
   // ---- animation values ----
   // Now using fully native animations for better performance
-  const introOpacity = useRef(new Animated.Value(1)).current;
-  const introTranslateY = useRef(new Animated.Value(0)).current;
-  const formOpacity = useRef(new Animated.Value(0)).current;
-  const formTranslateY = useRef(new Animated.Value(300)).current; // Starts pushed down
-  const backBtnOpacity = useRef(new Animated.Value(0)).current;
+  const [introOpacity] = useState(() => new Animated.Value(1));
+  const [introTranslateY] = useState(() => new Animated.Value(0));
+  const [formOpacity] = useState(() => new Animated.Value(0));
+  const [formTranslateY] = useState(() => new Animated.Value(300));
+  const [backBtnOpacity] = useState(() => new Animated.Value(0));
 
   // ---- continuous breathing/floating animation (Main Globe) ----
-  const floatAnim = useRef(new Animated.Value(0)).current;
+  const [floatAnim] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
-    Animated.loop(
+    const animation = Animated.loop(
       Animated.sequence([
         Animated.timing(floatAnim, {
           toValue: 1,
@@ -75,8 +76,10 @@ export default function Login() {
           useNativeDriver: true,
         }),
       ])
-    ).start();
-  }, []);
+    );
+    animation.start();
+    return () => animation.stop();
+  }, [floatAnim]);
 
   const floatTranslateY = floatAnim.interpolate({
     inputRange: [0, 1],
@@ -170,8 +173,14 @@ export default function Login() {
     setLoading(true);
     try {
       await login(email.trim(), password);
-    } catch (err: any) {
-      setError(err?.response?.data?.message || "Login failed, please try again");
+    } catch (err) {
+      if (!isAxiosError<{ message?: string }>(err)) {
+        setError("Login failed, please try again");
+      } else if (!err.response) {
+        setError("Can't reach the HRM server. Check your network and try again.");
+      } else {
+        setError(err.response.data?.message || "Login failed, please try again");
+      }
     } finally {
       setLoading(false);
     }

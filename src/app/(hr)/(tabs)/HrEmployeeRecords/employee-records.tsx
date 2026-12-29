@@ -135,7 +135,7 @@ export default function EmployeeRecords() {
 
   return (
     <SafeAreaView className="flex-1" style={{ backgroundColor: PALETTE.primaryLight }} edges={["top"]}>
-      <StatusBar barStyle="dark-content" backgroundColor={PALETTE.primaryLight} />
+      <StatusBar barStyle="dark-content" />
 
       {/* Header */}
       <View className="px-5 pt-2 pb-3">
@@ -157,7 +157,7 @@ export default function EmployeeRecords() {
           keyExtractor={(item) => `${item.type}-${item.id}`}
           contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 30 }}
           refreshControl={
-            <RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={PALETTE.primary} />
+            <RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={PALETTE.primary} />
           }
           onEndReachedThreshold={0.4}
           onEndReached={() => hasNextPage && fetchNextPage()}
@@ -250,7 +250,7 @@ export default function EmployeeRecords() {
           ListFooterComponent={
             isFetchingNextPage ? (
               <ActivityIndicator color={PALETTE.primary} style={{ marginVertical: 14 }} />
-            ) : null
+            ) : undefined
           }
           renderItem={({ item }) => <RecordCard record={item} showEmployee={!selectedEmployee} />}
         />

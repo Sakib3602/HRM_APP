@@ -4,7 +4,7 @@ import DateTimePicker from "@react-native-community/datetimepicker";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { StatusBar } from "expo-status-bar";
 import { useMemo, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import {
     ActivityIndicator,
     Alert,
@@ -72,7 +72,17 @@ const toHM = (d: Date) => d.toTimeString().slice(0, 5);
 
 type TabKey = "announcements" | "meetings";
 
-export default function hrMeetingsAndAnnounc() {
+const CreateToggle = ({ open, onPress }: { open: boolean; onPress: () => void }) => (
+  <Pressable
+    onPress={onPress}
+    className="w-9 h-9 rounded-full items-center justify-center active:opacity-70"
+    style={{ backgroundColor: open ? "#FDECEC" : "#8FB978" }}
+  >
+    <Feather name={open ? "x" : "plus"} size={18} color={open ? "#D64545" : "#fff"} />
+  </Pressable>
+);
+
+export default function HrMeetingsAndAnnounc() {
   const axiosHr = axiosClient;
   const queryClient = useQueryClient();
 
@@ -137,13 +147,12 @@ export default function hrMeetingsAndAnnounc() {
     control: meetingControl,
     handleSubmit: handleSubmitMeeting,
     reset: resetMeeting,
-    watch,
     setValue,
     formState: { errors: meetingErrors },
   } = useForm<MeetingFormValues>({
     defaultValues: { title: "", description: "", date: "", time: "", employeeId: [] },
   });
-  const selectedEmployeeIds = watch("employeeId");
+  const selectedEmployeeIds = useWatch({ control: meetingControl, name: "employeeId" });
 
   const { data: meetings = [], isLoading: loadingMeetings } = useQuery<Meeting[]>({
     queryKey: ["meetings"],
@@ -185,17 +194,6 @@ export default function hrMeetingsAndAnnounc() {
       { text: "Yes, cancel", style: "destructive", onPress: () => deleteMeetingMutation.mutate(m._id) },
     ]);
   };
-
-  // ---------- shared: create-form toggle button ----------
-  const CreateToggle = ({ open, onPress }: { open: boolean; onPress: () => void }) => (
-    <Pressable
-      onPress={onPress}
-      className="w-9 h-9 rounded-full items-center justify-center active:opacity-70"
-      style={{ backgroundColor: open ? "#FDECEC" : "#8FB978" }}
-    >
-      <Feather name={open ? "x" : "plus"} size={18} color={open ? "#D64545" : "#fff"} />
-    </Pressable>
-  );
 
   return (
     <SafeAreaView className="flex-1 bg-[#F2F8EC]">
@@ -346,7 +344,7 @@ export default function hrMeetingsAndAnnounc() {
                   )}
 
                   <Pressable
-                    onPress={handleSubmitAnnouncement((data) => createAnnouncementMutation.mutate(data))}
+                    onPress={() => void handleSubmitAnnouncement((data) => createAnnouncementMutation.mutate(data))()}
                     disabled={createAnnouncementMutation.isPending}
                     className="flex-row items-center justify-center gap-2 bg-[#8FB978] rounded-lg py-3 mt-4 active:opacity-80"
                     style={{ opacity: createAnnouncementMutation.isPending ? 0.6 : 1 }}
@@ -620,7 +618,7 @@ export default function hrMeetingsAndAnnounc() {
                   )}
 
                   <Pressable
-                    onPress={handleSubmitMeeting((data) => createMeetingMutation.mutate(data))}
+                    onPress={() => void handleSubmitMeeting((data) => createMeetingMutation.mutate(data))()}
                     disabled={createMeetingMutation.isPending}
                     className="flex-row items-center justify-center gap-2 bg-[#8FB978] rounded-lg py-3 mt-4 active:opacity-80"
                     style={{ opacity: createMeetingMutation.isPending ? 0.6 : 1 }}

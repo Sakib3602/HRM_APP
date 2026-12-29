@@ -2,6 +2,12 @@
 
 This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 
+## Android phone over USB
+
+Install Expo Go and Android SDK Platform Tools. Connect one phone, enable USB debugging and accept the computer on the phone. With the HRM backend running, run `npm run start:usb` from `HRM_APP`. This opens the project directly in Expo Go over USB. Keep the Metro terminal running.
+
+Keep the USB command running to restore the Metro (8082) and API (5001 or `HRM_API_PORT`) connections when the same phone reconnects. If Expo Go stays on the loading screen, run `npm run start:usb -- --restart`. This closes and reopens Expo Go without clearing its stored data.
+
 ## Get started
 
 1. Install dependencies

@@ -1,9 +1,12 @@
 // src/app/(employee)/(tabs)/home.tsx
+import { clock, elapsed } from "@/api/attendance";
+import { useShift, useElapsedTime } from "@/components/attendance/useShift";
+import { useLocationStatus } from "@/components/attendance/ShiftTracker";
 import { useAuth } from "@/context/AuthContext";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import {
   Dimensions,
   NativeScrollEvent,
@@ -18,8 +21,8 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const { width } = Dimensions.get("window");
-const HEADER_HEIGHT = width * 1.15;
-const CARD_WIDTH = width * 0.36;
+const HEADER_HEIGHT = Math.max(384, Math.min(width * 1.15, 465));
+const CARD_WIDTH = Math.max(168, width * 0.43);
 const CARD_SPACING = 12;
 
 const PALETTE = {
@@ -47,16 +50,10 @@ const menuItems: {
   tint: string;
   route: string; 
 }[] = [
-  { key: "clock_in_out", label: "Clock In/Out", sub: "Daily log", icon: "time-outline", bg: PALETTE.blueLight, tint: PALETTE.blue, route: "/DailyLog/DailyLog" },
+  { key: "clock_in_out", label: "Clock In/Out", sub: "My shifts", icon: "time-outline", bg: PALETTE.blueLight, tint: PALETTE.blue, route: "/DailyLog/DailyLog" },
   { key: "job_report", label: "Job Report", sub: "Submit new", icon: "document-text-outline", bg: PALETTE.mintLight, tint: "#0E9F76", route: "/JobReport/JobReport" },
   { key: "incident_report", label: "Incident Report", sub: "Report issue", icon: "warning-outline", bg: PALETTE.amberLight, tint: PALETTE.amber, route: "/incidentReport/IncidentReport" },
   { key: "leave_report", label: "Leave Report", sub: "History", icon: "calendar-outline", bg: PALETTE.purpleLight, tint: PALETTE.purple, route: "/leaveReport/LeaveReport" },
-];
-
-const weekStats = [
-  { key: "present", label: "Present", value: "18", icon: "checkmark-circle-outline", tint: "#0E9F76", bg: PALETTE.mintLight },
-  { key: "leave", label: "Leave left", value: "6", icon: "airplane-outline", tint: PALETTE.blue, bg: PALETTE.blueLight },
-  { key: "late", label: "Late", value: "2", icon: "alert-circle-outline", tint: PALETTE.rose, bg: PALETTE.roseLight },
 ];
 
 const colleaguesOnLeave = [
@@ -67,13 +64,10 @@ const colleaguesOnLeave = [
 export default function EmployeeHome() {
   const { user } = useAuth();
   const router = useRouter();
-  const [refreshing, setRefreshing] = useState(false);
+  const { data: shift, refetch, isRefetching, isPending, isError } = useShift();
+  const now = useElapsedTime(!!shift);
+  const location = useLocationStatus();
   const [activeIndex, setActiveIndex] = useState(0);
-
-  const onRefresh = useCallback(() => {
-    setRefreshing(true);
-    setTimeout(() => setRefreshing(false), 1000);
-  }, []);
 
   const today = new Date().toLocaleDateString("en-GB", {
     weekday: "long",
@@ -87,7 +81,6 @@ export default function EmployeeHome() {
 
   // onPress ফাংশন আপডেট করা হলো
   const handlePress = (route: string) => {
-    console.log(`Navigating to ${route}`);
     router.push(route as any);
   };
 
@@ -101,10 +94,12 @@ export default function EmployeeHome() {
 
   return (
     <View className="flex-1 bg-white">
-      <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
+      <StatusBar barStyle="light-content" />
+      <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 30 }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor="#fff" />}>
 
-      {/* Fixed background header */}
-      <View style={{ position: "absolute", top: 0, left: 0, right: 0, height: HEADER_HEIGHT, overflow: "hidden" }}>
+      <View style={{ height: HEADER_HEIGHT, overflow: "hidden" }}>
         <LinearGradient
           colors={[PALETTE.darkDeep, PALETTE.dark]}
           start={{ x: 0, y: 0 }}
@@ -170,25 +165,31 @@ export default function EmployeeHome() {
               {today}
             </Text>
 
-            <View className="flex-1 items-center justify-center" style={{ marginTop: -30 }}>
+            <View className="flex-1 items-center justify-center" style={{ paddingBottom: 26 }}>
               <Text
                 className="text-xs font-semibold tracking-widest"
                 style={{ color: "rgba(255,255,255,0.5)", letterSpacing: 2 }}
               >
-                WORKING HOURS TODAY
+                {shift ? "CURRENT SHIFT" : "ATTENDANCE"}
               </Text>
-              <Text className="text-white font-bold mt-2" style={{ fontSize: 56, letterSpacing: 1 }}>
-                00:00:00
+              <Text className="text-white font-bold mt-2" style={{ fontSize: shift ? 48 : 30, fontVariant: ["tabular-nums"] }}>
+                {shift ? elapsed(shift.clockInAt, now) : isPending ? "Checking…" : isError ? "Unavailable" : "Off the clock"}
               </Text>
 
+              {shift && (
+                <Text style={{ color: "#CBF9E8", fontSize: 13, textAlign: "center", marginHorizontal: 16 }}>
+                  {clock(shift.clockInAt)} · {location}
+                </Text>
+              )}
               <TouchableOpacity
+                onPress={() => router.push("/(employee)/(tabs)/DailyLog/DailyLog")}
                 activeOpacity={0.85}
                 className="flex-row items-center gap-2 px-6 py-3 rounded-full mt-5"
                 style={{ backgroundColor: PALETTE.mint }}
               >
-                <Ionicons name="play" size={15} color={PALETTE.darkDeep} />
+                <Ionicons name={shift ? "stop" : "play"} size={15} color={PALETTE.darkDeep} />
                 <Text className="text-sm font-bold" style={{ color: PALETTE.darkDeep }}>
-                  Clock In
+                  {shift ? "Clock Out" : isError || isPending ? "View shifts" : "Clock In"}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -196,40 +197,8 @@ export default function EmployeeHome() {
         </LinearGradient>
       </View>
 
-      {/* Scrollable content */}
-      <ScrollView
-        className="flex-1"
-        style={{ backgroundColor: "transparent" }}
-        contentContainerStyle={{ paddingTop: HEADER_HEIGHT - 70, paddingBottom: 30 }}
-        showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#fff" />}
-      >
-        {/* Quick stats — 3 separate cards with visible gaps */}
-        <View style={{ paddingHorizontal: 26, marginBottom: 20, flexDirection: "row", gap: 10 }}>
-          {weekStats.map((s) => (
-            <View
-              key={s.key}
-              className="flex-1 items-center bg-white py-4"
-              style={{
-                borderRadius: 12,
-                shadowColor: "#000",
-                shadowOffset: { width: 0, height: 6 },
-                shadowOpacity: 0.08,
-                shadowRadius: 14,
-                elevation: 5,
-              }}
-            >
-              <View className="w-8 h-8 justify-center items-center mb-1.5" style={{ backgroundColor: s.bg, borderRadius: 8 }}>
-                <Ionicons name={s.icon as any} size={15} color={s.tint} />
-              </View>
-              <Text className="text-base font-bold text-gray-800">{s.value}</Text>
-              <Text className="text-[10px] text-gray-400 mt-0.5">{s.label}</Text>
-            </View>
-          ))}
-        </View>
-
         {/* Menu Carousel — clean cards with themed shadows, no clipping */}
-        <View style={{ marginBottom: 26 }}>
+        <View style={{ marginBottom: 26, marginTop: 24 }}>
           <View className="flex-row items-center justify-between px-6 mb-3">
             <Text className="text-base font-bold" style={{ color: PALETTE.dark }}>
               Quick Access

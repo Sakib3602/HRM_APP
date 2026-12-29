@@ -4,7 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import {
   ActivityIndicator,
   Alert,
@@ -111,13 +111,12 @@ export default function QuickTask() {
     control,
     handleSubmit,
     reset,
-    watch,
     setValue,
     formState: { errors },
   } = useForm<TaskFormValues>();
 
-  const selectedEmpId = watch("assignedTo");
-  const selectedDueDate = watch("dueDate");
+  const selectedEmpId = useWatch({ control, name: "assignedTo" });
+  const selectedDueDate = useWatch({ control, name: "dueDate" });
 
   const { data: employees = [] } = useQuery<EmployeeOption[]>({
     queryKey: ["all-users-dropdown"],
@@ -212,7 +211,7 @@ export default function QuickTask() {
 
   return (
     <SafeAreaView className="flex-1" style={{ backgroundColor: BRAND[50] }} edges={["top"]}>
-      <StatusBar barStyle="dark-content" backgroundColor={BRAND[50]} />
+      <StatusBar barStyle="dark-content" />
 
       {/* Header */}
       <View className="px-5 pt-2 pb-3 flex-row items-center justify-between">
@@ -274,7 +273,7 @@ export default function QuickTask() {
           data={filteredTasks}
           keyExtractor={(item) => item._id}
           contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 100 }}
-          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={BRAND[500]} />}
+          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={BRAND[500]} />}
           ListEmptyComponent={
             <View className="items-center py-16">
               <Ionicons name="file-tray-outline" size={36} color={BRAND[200]} />
@@ -481,7 +480,7 @@ export default function QuickTask() {
                   )}
 
                   <TouchableOpacity
-                    onPress={handleSubmit(onSubmit)}
+                    onPress={() => void handleSubmit(onSubmit)()}
                     disabled={createMutation.isPending}
                     className="rounded-xl py-3.5 items-center mt-6"
                     style={{ backgroundColor: BRAND[500], opacity: createMutation.isPending ? 0.7 : 1 }}

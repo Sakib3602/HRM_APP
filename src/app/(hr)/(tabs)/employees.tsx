@@ -137,7 +137,7 @@ export default function Employees() {
 
   return (
     <SafeAreaView className="flex-1" style={{ backgroundColor: BRAND[50] }} edges={["top"]}>
-      <StatusBar barStyle="dark-content" backgroundColor={BRAND[50]} />
+      <StatusBar barStyle="dark-content" />
 
       {/* Header */}
       <View className="px-5 pt-2 pb-4">
@@ -198,7 +198,7 @@ export default function Employees() {
           keyExtractor={(item) => item._id}
           contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 100 }}
           refreshControl={
-            <RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={BRAND[500]} />
+            <RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={BRAND[500]} />
           }
           onEndReachedThreshold={0.4}
           onEndReached={() => hasNextPage && fetchNextPage()}
@@ -211,7 +211,7 @@ export default function Employees() {
           ListFooterComponent={
             isFetchingNextPage ? (
               <ActivityIndicator color={BRAND[500]} style={{ marginVertical: 12 }} />
-            ) : null
+            ) : undefined
           }
           renderItem={({ item }) => (
             <View
@@ -371,7 +371,7 @@ export default function Employees() {
                   <FormField label="Vehicle (optional)" name="vehicle" control={control} placeholder="e.g. Ford Transit AB12 CDE" />
 
                   <TouchableOpacity
-                    onPress={handleSubmit(onSubmit)}
+                    onPress={() => void handleSubmit(onSubmit)()}
                     disabled={createMutation.isPending}
                     className="rounded-xl py-3.5 items-center mt-2"
                     style={{ backgroundColor: BRAND[500], opacity: createMutation.isPending ? 0.7 : 1 }}

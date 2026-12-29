@@ -2,7 +2,7 @@ import { connectSocket, disconnectSocket, getSocket } from "@/api/socket";
 import { clearTokens, getRefreshToken, saveTokens } from "@/storage/secureStore";
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { AppState, AppStateStatus } from "react-native";
-import axiosClient, { setUnauthorizedCallback } from "../api/axiosClient";
+import axiosClient, { authClient, setUnauthorizedCallback } from "../api/axiosClient";
 
 type Role = "hr" | "employee";
 
@@ -39,7 +39,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (nextAppState: AppStateStatus) => {
       if (
-        appState.current.match(/inactive|background/) &&
+        appState.current?.match(/inactive|background/) &&
         nextAppState === "active" &&
         user
       ) {
@@ -82,7 +82,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   const login = async (email: string, password: string) => {
-    const res = await axiosClient.post("/auth/login", { email, password });
+    const res = await authClient.post("/auth/login", { email, password });
     const { accessToken, refreshToken, user: loggedInUser } = res.data;
     if (loggedInUser && loggedInUser.isActive === false) {
       throw new Error("Your account is deactivated. Please contact support.");

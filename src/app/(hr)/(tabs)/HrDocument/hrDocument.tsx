@@ -50,7 +50,7 @@ const fileIconColor: Record<string, { color: string; bg: string }> = {
   xlsx: { color: "#059669", bg: "#ecfdf5" },
 };
 
-export default function hrDocument() {
+export default function HrDocument() {
   const axiosHr = axiosClient;
   const queryClient = useQueryClient();
 
@@ -348,7 +348,7 @@ export default function hrDocument() {
               </Pressable>
 
               <Pressable
-                onPress={handleSubmit(onSubmit)}
+                onPress={() => void handleSubmit(onSubmit)()}
                 disabled={uploadMutation.isPending}
                 className="flex-row items-center justify-center gap-2 bg-[#8FB978] rounded-lg py-3 mt-4 active:opacity-80"
                 style={{ opacity: uploadMutation.isPending ? 0.6 : 1 }}
@@ -397,7 +397,7 @@ export default function hrDocument() {
                 {searchTerm ? "No documents match your search." : "No documents uploaded yet."}
               </Text>
             </View>
-          ) : null
+          ) : undefined
         }
       />
     </SafeAreaView>

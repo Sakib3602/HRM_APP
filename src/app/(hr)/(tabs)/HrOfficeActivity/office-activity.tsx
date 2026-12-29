@@ -103,7 +103,7 @@ export default function OfficeActivity() {
 
   return (
     <SafeAreaView className="flex-1" style={{ backgroundColor: PALETTE.primaryLight }} edges={["top"]}>
-      <StatusBar barStyle="dark-content" backgroundColor={PALETTE.primaryLight} />
+      <StatusBar barStyle="dark-content" />
 
       {/* Header */}
       <View className="px-5 pt-2 pb-3">
@@ -149,7 +149,7 @@ export default function OfficeActivity() {
           keyExtractor={(item) => item.employeeId}
           contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 30 }}
           refreshControl={
-            <RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={PALETTE.primary} />
+            <RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={PALETTE.primary} />
           }
           ListHeaderComponent={
             <View>

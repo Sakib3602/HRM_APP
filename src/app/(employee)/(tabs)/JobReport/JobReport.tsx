@@ -193,7 +193,7 @@ export default function JobReport() {
 
   return (
     <SafeAreaView className="flex-1" style={{ backgroundColor: PALETTE.bg }} edges={["top"]}>
-      <StatusBar barStyle="dark-content" backgroundColor={PALETTE.bg} />
+      <StatusBar barStyle="dark-content" />
 
       {/* Header */}
       <View className="px-5 pt-4 pb-4 bg-white border-b" style={{ borderColor: PALETTE.border }}>
@@ -347,7 +347,7 @@ export default function JobReport() {
               {renderInput("issuesRecommendations", "Issues / Recommendations (Optional)", "Any notes or issues...", undefined, true)}
 
               <TouchableOpacity
-                onPress={handleSubmit(onSubmit)}
+                onPress={() => void handleSubmit(onSubmit)()}
                 disabled={submitMutation.isPending || !jobNumber}
                 className="flex-row items-center justify-center gap-2 rounded-xl py-4 mt-4"
                 style={{

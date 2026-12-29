@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 // src/app/(employee)/(tabs)/profile.tsx
 import { useAuth } from "@/context/AuthContext";
 import { Ionicons } from "@expo/vector-icons";
@@ -90,11 +91,14 @@ export default function EmployeeProfile() {
     ]);
   };
 
-  const handlePress = (key: string) => console.log(`${key} pressed`);
+  const router = useRouter();
+  const handlePress = (key: string) => {
+    if (key === "attendance") router.push("/(employee)/(tabs)/DailyLog/DailyLog");
+  };
 
   return (
     <View className="flex-1" style={{ backgroundColor: PALETTE.mintLight }}>
-      <StatusBar barStyle="light-content" backgroundColor={PALETTE.dark} />
+      <StatusBar barStyle="light-content" />
 
       {/* Header */}
       <View style={{ backgroundColor: PALETTE.dark, borderBottomLeftRadius: 32, borderBottomRightRadius: 32 }}>

@@ -203,7 +203,7 @@ export default function Checklist() {
 
   return (
     <SafeAreaView className="flex-1" style={{ backgroundColor: PALETTE.bg }} edges={["top"]}>
-      <StatusBar barStyle="dark-content" backgroundColor={PALETTE.bg} />
+      <StatusBar barStyle="dark-content" />
 
       {/* Header */}
       <View className="px-5 pt-2 pb-4 flex-row items-center justify-between">
@@ -226,7 +226,7 @@ export default function Checklist() {
           keyExtractor={(item) => item._id}
           contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 100 }}
           refreshControl={
-            <RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={PALETTE.mint} />
+            <RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={PALETTE.mint} />
           }
           onEndReachedThreshold={0.4}
           onEndReached={() => hasNextPage && fetchNextPage()}
@@ -235,7 +235,7 @@ export default function Checklist() {
               <Text className="text-xs font-bold uppercase tracking-wide mb-3" style={{ color: PALETTE.muted }}>
                 Submission History
               </Text>
-            ) : null
+            ) : undefined
           }
           ListEmptyComponent={
             <View className="items-center justify-center py-10">
@@ -255,7 +255,7 @@ export default function Checklist() {
           ListFooterComponent={
             isFetchingNextPage ? (
               <ActivityIndicator color={PALETTE.mint} style={{ marginVertical: 14 }} />
-            ) : null
+            ) : undefined
           }
           renderItem={({ item }) => {
             const checkedCount = Object.values(item.items).filter(Boolean).length;
@@ -491,7 +491,7 @@ export default function Checklist() {
                   />
 
                   <TouchableOpacity
-                    onPress={handleSubmit(onSubmit)}
+                    onPress={() => void handleSubmit(onSubmit)()}
                     disabled={submitMutation.isPending}
                     className="flex-row items-center justify-center gap-2 rounded-full py-3.5 mt-6"
                     style={{ backgroundColor: PALETTE.mint, opacity: submitMutation.isPending ? 0.7 : 1 }}
